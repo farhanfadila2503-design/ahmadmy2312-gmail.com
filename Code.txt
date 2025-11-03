@@ -1,0 +1,41 @@
+#include <Custom_Robot_Control.h>
+
+// Input/Output Pins
+#define RED   2
+#define GREEN 6
+#define BLUE  7
+#define PHOTORESISTOR A0
+
+// Custom Robot Control Array Indexes
+#define RED_INDEX   0
+#define GREEN_INDEX 1
+#define BLUE_INDEX  2
+#define PHOTORESISTOR_INDEX 3
+
+Custom_Robot_Control controller;
+
+void setup() {
+  pinMode(RED, OUTPUT);
+  pinMode(GREEN, OUTPUT);
+  pinMode(BLUE, OUTPUT);
+  pinMode(PHOTORESISTOR, INPUT);
+
+  // Start the Bluetooth® Low Energy controller
+  controller.begin();
+}
+
+void loop() {
+  // Must be called as often as possible; does essential background work
+  controller.loop();
+
+  // Only updates values if the app is connected
+  if(controller.isConnected()){
+    // Pass Bluetooth values to the output pins.
+    analogWrite(RED, controller.read(RED_INDEX));
+    analogWrite(GREEN, controller.read(GREEN_INDEX));
+    analogWrite(BLUE, controller.read(BLUE_INDEX));
+
+    // Send the sensor value
+    controller.write(PHOTORESISTOR_INDEX, analogRead(PHOTORESISTOR));
+  }
+}
